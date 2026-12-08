@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>i-Con Live Digital Notice Board | Isha-athussunna Dawa Dars</title>
+  <meta name="theme-color" content="#051c17" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Manjari:wght@400;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #041914;
+      --bg-card: rgba(11, 46, 38, 0.72);
+      --border-gold: rgba(212, 175, 55, 0.28);
+      --gold: #f5c542;
+      --gold-soft: #fde68a;
+      --emerald-glow: #10b981;
+    }
+    body {
+      font-family: 'Poppins', 'Manjari', sans-serif;
+      background: radial-gradient(circle at top right, #0d3b30 0%, #041914 55%, #020e0b 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .ml { font-family: 'Manjari', 'Poppins', sans-serif; }
+    .arabic { font-family: 'Amiri', serif; }
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .bar-fill {
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Smooth Ticker Animation */
+    @keyframes marquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .ticker-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-move {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 28s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-move {
+      animation-play-state: paused;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .slide-fade {
+      animation: fadeIn 0.45s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="pb-16 select-none">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-[#041914]/90 backdrop-blur-md border-b border-amber-400/20 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="nb-logo-box" class="w-11 h-11 rounded-2xl bg-white p-1 flex items-center justify-center shadow-lg border border-amber-400/40 overflow-hidden shrink-0">
+          <svg viewBox="0 0 100 120" class="w-full h-full">
+            <path d="M50 5 C50 5 15 52 15 80 C15 100 31 115 50 115 C69 115 85 100 85 80 C85 52 50 5 50 5 Z M50 32 C62 50 68 65 68 78 C68 89 60 98 50 98 C40 98 32 89 32 78 C32 65 38 50 50 32 Z" fill="#0f3d3e"/>
+            <path d="M50 32 C42 48 42 68 50 85 C58 68 58 48 50 32 Z" fill="#1b5e60"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="nb-portal-name" class="font-black text-lg sm:text-xl tracking-tight gold-gradient-text leading-none">i-Con</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span id="nb-sync-text">LIVE BOARD</span>
+            </span>
+          </div>
+          <p id="nb-inst-name" class="text-xs text-emerald-100/80 font-medium mt-0.5">Isha-athussunna Dawa Dars • Puthuppadam Ayikkarappadi</p>
+        </div>
+      </div>
+
+      <!-- Live Clock & Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="text-right hidden sm:block">
+          <div id="nb-clock" class="text-sm font-extrabold text-amber-300">--:-- --</div>
+          <div id="nb-date" class="text-[10px] text-emerald-200/70">--</div>
+        </div>
+        <button id="btn-auto-rotate" onclick="toggleAutoRotate()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30 hover:bg-amber-400/25 transition">
+          ▶ Auto-Slide: OFF
+        </button>
+        <button onclick="fetchLiveData(true)" title="Sync Now" class="p-2 rounded-xl bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/25 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCROLLING NOTICE TICKER -->
+    <div class="max-w-7xl mx-auto mt-2.5 bg-amber-500/10 border border-amber-400/25 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+      <span class="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded shrink-0">📢 NOTICE</span>
+      <div class="ticker-wrap flex-1 text-xs font-semibold text-amber-100 ml">
+        <div id="nb-ticker-text" class="ticker-move">Loading latest Dars announcements...</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- VIEW FILTER TABS (For Mobile & TV Navigation) -->
+    <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div class="flex gap-1.5 bg-black/30 p-1 rounded-2xl border border-emerald-500/20 text-xs font-bold">
+        <button onclick="setViewMode('all')" class="view-btn px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 shadow" data-view="all">All Dashboard</button>
+        <button onclick="setViewMode('teams')" class="view-btn px-3.5 py-1.5 rounded-xl text-emerald-100 hover:bg-white/5" data-view="teams">🏆 Teams & Graphs</button>
+        <button onclick="setViewMode('champions')" class="view-btn px-3.5 py-1.5 rounded-xl text-emerald-100 hover:bg-white/5" data-view="champions">👑 6 Champions</button>
+        <button onclick="setViewMode('ranks')" class="view-btn px-3.5 py-1.5 rounded-xl text-emerald-100 hover:bg-white/5" data-view="ranks">📊 Top Performers</button>
+        <button onclick="setViewMode('notices')" class="view-btn px-3.5 py-1.5 rounded-xl text-emerald-100 hover:bg-white/5" data-view="notices">📢 Notice Board</button>
+      </div>
+      <div id="nb-month-label" class="text-xs font-extrabold text-amber-300 bg-amber-400/10 border border-amber-400/25 px-3 py-1.5 rounded-xl shrink-0">
+        Current Month
+      </div>
+    </div>
+
+    <!-- SECTION 1: 4 TEAMS LIVE STANDINGS & GRAPH + LATEST NOTICE CARD -->
+    <section id="sec-teams" class="grid grid-cols-1 lg:grid-cols-12 gap-4 slide-fade">
+      <!-- Team Bar Chart Card (7 cols) -->
+      <div class="lg:col-span-7 glass-card rounded-3xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Live Championship Graph</span>
+            <h2 class="text-lg font-black text-white">🏆 4 Teams Overall Standings</h2>
+          </div>
+          <span class="text-[10px] font-semibold text-emerald-200/80 bg-emerald-500/15 px-2.5 py-1 rounded-full border border-emerald-400/20">Comp + Club + Acad</span>
+        </div>
+
+        <div id="nb-team-bars" class="space-y-4">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Featured Notices & Daily Quiz Weekly Winners (5 cols) -->
+      <div class="lg:col-span-5 space-y-4">
+        <!-- Daily Quiz Toppers -->
+        <div class="glass-card rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-extrabold text-sm text-amber-300">📰 Daily Newspaper Quiz Toppers</h3>
+            <span class="text-[10px] text-emerald-200/70">Weekly Live</span>
+          </div>
+          <div id="nb-quiz-winners" class="grid grid-cols-3 gap-2 text-xs">
+            <div class="bg-black/25 p-2.5 rounded-2xl text-emerald-200/60">Syncing...</div>
+          </div>
+        </div>
+
+        <!-- Pinned Latest Notices -->
+        <div class="glass-card rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-extrabold text-sm text-emerald-300">📌 Latest Dars Announcements</h3>
+            <span id="nb-notice-count" class="text-[10px] font-bold bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="nb-pinned-notices" class="space-y-2 max-h-52 overflow-y-auto no-scrollbar text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 6 MONTHLY CHAMPIONS -->
+    <section id="sec-champions" class="glass-card rounded-3xl p-5 slide-fade">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Auto-Calculated Monthly Honors</span>
+          <h2 class="text-lg font-black text-white">🎖️ 6 Monthly Champions</h2>
+        </div>
+        <select id="nb-award-month" onchange="renderDashboard()" class="bg-[#06241d] text-amber-300 text-xs font-bold border border-amber-400/30 rounded-xl px-3 py-1.5 outline-none"></select>
+      </div>
+      <div id="nb-6-awards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- SECTION 3: TOP PERFORMERS GRAPH & 11 CLUBS STANDINGS -->
+    <section id="sec-ranks" class="grid grid-cols-1 lg:grid-cols-12 gap-4 slide-fade">
+      <!-- Top Performers by Pillar (7 cols) -->
+      <div class="lg:col-span-7 glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">Student Leaderboard</span>
+            <h2 class="text-lg font-black text-white">📊 Top Performers</h2>
+          </div>
+          <div class="flex gap-1 bg-black/30 p-1 rounded-xl text-[11px] font-bold">
+            <button onclick="setRankPillar('daily')" class="pillar-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950" data-pillar="daily">Daily</button>
+            <button onclick="setRankPillar('comp')" class="pillar-btn px-2.5 py-1 rounded-lg text-emerald-100" data-pillar="comp">Comp</button>
+            <button onclick="setRankPillar('club')" class="pillar-btn px-2.5 py-1 rounded-lg text-emerald-100" data-pillar="club">Clubs</button>
+            <button onclick="setRankPillar('acad')" class="pillar-btn px-2.5 py-1 rounded-lg text-emerald-100" data-pillar="acad">Acad/Proj</button>
+          </div>
+        </div>
+        <div id="nb-top-students" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 11 Clubs Activity Standings (5 cols) -->
+      <div class="lg:col-span-5 glass-card rounded-3xl p-5 space-y-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Dars Wing Activity</span>
+          <h2 class="text-lg font-black text-white">🏛️ 11 Clubs Points Tally</h2>
+        </div>
+        <div id="nb-clubs-list" class="space-y-2 max-h-[380px] overflow-y-auto no-scrollbar text-xs"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FULL NOTICE BOARD & RECENT MERIT BADGES -->
+    <section id="sec-notices" class="grid grid-cols-1 lg:grid-cols-2 gap-4 slide-fade">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <h2 class="text-base font-black text-amber-300">📢 All Official Notices</h2>
+        <div id="nb-all-notices" class="space-y-2.5 max-h-80 overflow-y-auto no-scrollbar text-xs"></div>
+      </div>
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <h2 class="text-base font-black text-emerald-300">🏅 Recent Merit & Discipline Badges</h2>
+        <div id="nb-recent-badges" class="space-y-2.5 max-h-80 overflow-y-auto no-scrollbar text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="fixed bottom-0 left-0 right-0 bg-[#03120e]/95 border-t border-amber-400/20 px-4 py-2 text-[11px] text-emerald-200/70">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <span><b class="text-amber-300">i-CON</b> Digital Notice Board • Auto-sync every 60s</span>
+      <span id="nb-last-sync">Last synced: --</span>
+    </div>
+  </footer>
+
+  <script>
+    // ================= CONFIGURATION =================
+    const API_URL = localStorage.getItem('icon_api_url') || 'https://script.google.com/macros/s/AKfycbw5BMn8o3wGZniXr0EgZ1x-PbDdOUV6JAtmcWJdBumFsUDoZtmKH9xwfwqe-Vo1XG1g/exec';
+    const QUIZ_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUSKnyokpuCE8W9P4siZMUCT5h9LpcxtQGHtSxlrAx9TXW0sen3lgHXAGOE0E5QSudLg/exec';
+
+    const FALLBACK_STUDENTS = [
+      { id: "ST001", name: "MUHAMMED RAFI", category: "Senior", team: "Fatih's Force", batch: "Batch A" },
+      { id: "ST002", name: "AHAMMED KABEER", category: "Senior", team: "Cordoba Knights", batch: "Batch A" },
+      { id: "ST003", name: "LUKHMAN.VK", category: "Senior", team: "Fatih's Force", batch: "Batch B" },
+      { id: "ST004", name: "MUHAMMED.K", category: "Senior", team: "Samarqand Avengers", batch: "Batch B" },
+      { id: "ST005", name: "MUHAMMED FASALURAHMAN.P", category: "Senior", team: "Baghdad Gild", batch: "Batch B" },
+      { id: "ST006", name: "MUHAMMED FADHAL.P", category: "Junior", team: "Baghdad Gild", batch: "Batch C" },
+      { id: "ST007", name: "MUHAMMED SHAMMAS.N", category: "Junior", team: "Baghdad Gild", batch: "Batch C" },
+      { id: "ST008", name: "MUHAMMED MIDLAJ.N", category: "Junior", team: "Cordoba Knights", batch: "Batch C" },
+      { id: "ST009", name: "MUHAMMED RAEES.TK", category: "Junior", team: "Samarqand Avengers", batch: "Batch C" },
+      { id: "ST010", name: "MUHAMMED RABEEH.MT", category: "Junior", team: "Samarqand Avengers", batch: "Batch D" },
+      { id: "ST011", name: "MUHAMMED THWAYYIB", category: "Junior", team: "Cordoba Knights", batch: "Batch D" },
+      { id: "ST012", name: "MUHAMMED SINAN.NC", category: "Junior", team: "Samarqand Avengers", batch: "Batch D" },
+      { id: "ST013", name: "MUHAMMED MUSHAB", category: "Junior", team: "Fatih's Force", batch: "Batch D" },
+      { id: "ST014", name: "MASHHOORUL HAQ", category: "Junior", team: "Fatih's Force", batch: "Batch D" },
+      { id: "ST015", name: "MUHAMMED RAHOOF.P", category: "Junior", team: "Cordoba Knights", batch: "Batch E" },
+      { id: "ST016", name: "MUHAMMED SHIHAL.T", category: "Sub Junior", team: "Baghdad Gild", batch: "Batch E" },
+      { id: "ST017", name: "MUHAMMED SAEED.VK", category: "Sub Junior", team: "Samarqand Avengers", batch: "Batch E" },
+      { id: "ST018", name: "MUHAMMED HADHI.VP", category: "Sub Junior", team: "Samarqand Avengers", batch: "Batch E" },
+      { id: "ST019", name: "MUHAMMED SINAN.E", category: "Sub Junior", team: "Fatih's Force", batch: "Batch E" },
+      { id: "ST020", name: "MUHAMMED MARZOOQ.VK", category: "Sub Junior", team: "Cordoba Knights", batch: "Batch F" },
+      { id: "ST021", name: "MUHAMMED AZHARUDHEEN.N", category: "Sub Junior", team: "Baghdad Gild", batch: "Batch F" },
+      { id: "ST022", name: "MUHAMMED RAZI", category: "Sub Junior", team: "Baghdad Gild", batch: "Batch F" },
+      { id: "ST023", name: "MUHAMMED MISBAH.P", category: "Sub Junior", team: "Cordoba Knights", batch: "Batch F" },
+      { id: "ST024", name: "MUHHAMMED SINAN.EK", category: "Sub Junior", team: "Cordoba Knights", batch: "Batch F" },
+      { id: "ST025", name: "MUHAMMED RAFEEH", category: "Sub Junior", team: "Baghdad Gild", batch: "Batch F" },
+      { id: "ST026", name: "MUHAMMED NIZAMUDHEEN", category: "Sub Junior", team: "Cordoba Knights", batch: "Batch F" },
+      { id: "ST027", name: "MUHAMMED FUWAD", category: "Sub Junior", team: "Fatih's Force", batch: "Batch G" },
+      { id: "ST028", name: "MUHAMMED KHIDASH", category: "Sub Junior", team: "Cordoba Knights", batch: "Batch G" }
+    ];
+
+    const FALLBACK_CLUBS = [
+      { id: "C01", name: "Spiritual Club", leaderId: "ST001", leaderName: "MUHAMMED RAFI" },
+      { id: "C02", name: "Samajam", leaderId: "ST008", leaderName: "MUHAMMED MIDLAJ.N" },
+      { id: "C03", name: "Cleaning", leaderId: "ST007", leaderName: "MUHAMMED SHAMMAS.N" },
+      { id: "C04", name: "Santwanam", leaderId: "ST010", leaderName: "MUHAMMED RABEEH.MT" },
+      { id: "C05", name: "Kalalayam", leaderId: "ST011", leaderName: "MUHAMMED THWAYYIB" },
+      { id: "C06", name: "Library", leaderId: "ST004", leaderName: "MUHAMMED.K" },
+      { id: "C07", name: "Writers Forum", leaderId: "ST009", leaderName: "MUHAMMED RAEES.TK" },
+      { id: "C08", name: "Language Club", leaderId: "ST006", leaderName: "MUHAMMED FADHAL.P" },
+      { id: "C09", name: "Magazine", leaderId: "ST002", leaderName: "AHAMMED KABEER" },
+      { id: "C10", name: "Finance Club", leaderId: "ST003", leaderName: "LUKHMAN.VK" },
+      { id: "C11", name: "General Convener", leaderId: "ST005", leaderName: "MUHAMMED FASALURAHMAN.P" }
+    ];
+
+    let STATE = {
+      config: JSON.parse(localStorage.getItem('icon_config')) || {
+        teams: ["Fatih's Force", "Cordoba Knights", "Samarqand Avengers", "Baghdad Gild"],
+        clubs: FALLBACK_CLUBS,
+        students: FALLBACK_STUDENTS
+      },
+      dailyLogs: JSON.parse(localStorage.getItem('icon_daily')) || [],
+      competitions: JSON.parse(localStorage.getItem('icon_comp')) || [],
+      clubPoints: JSON.parse(localStorage.getItem('icon_club')) || [],
+      projects: JSON.parse(localStorage.getItem('icon_proj')) || [],
+      evaluations: JSON.parse(localStorage.getItem('icon_eval')) || [],
+      notices: JSON.parse(localStorage.getItem('icon_notices')) || [],
+      badges: JSON.parse(localStorage.getItem('icon_badges')) || [],
+      quizWinners: JSON.parse(localStorage.getItem('icon_quiz_winners')) || {},
+      rankPillar: 'daily',
+      viewMode: 'all',
+      autoRotate: false,
+      rotateTimer: null
+    };
+
+    // ================= DATE & HELPERS =================
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function curMonthStr() { return todayStr().slice(0, 7); }
+    function monthLabel(ym) {
+      const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const [y, m] = String(ym).split('-');
+      return `${names[Number(m) - 1] || m} ${y}`;
+    }
+    function formatCleanDate(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      if (s.includes('T')) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        return s.split('T')[0];
+      }
+      return s;
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[c]));
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('nb-clock').textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+      document.getElementById('nb-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // ================= CLOUD FETCH =================
+    async function fetchLiveData(notify = false) {
+      document.getElementById('nb-sync-text').textContent = 'SYNCING...';
+      try {
+        const res = await fetch(API_URL + '?action=getAll');
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          if (json.data.config) STATE.config = json.data.config;
+          STATE.dailyLogs = json.data.dailyLogs || [];
+          STATE.competitions = json.data.competitions || [];
+          STATE.clubPoints = json.data.clubPoints || [];
+          STATE.projects = json.data.projects || [];
+          STATE.evaluations = json.data.evaluations || [];
+          STATE.notices = json.data.notices || [];
+          STATE.badges = json.data.badges || [];
+
+          localStorage.setItem('icon_config', JSON.stringify(STATE.config));
+          localStorage.setItem('icon_daily', JSON.stringify(STATE.dailyLogs));
+          localStorage.setItem('icon_comp', JSON.stringify(STATE.competitions));
+          localStorage.setItem('icon_club', JSON.stringify(STATE.clubPoints));
+          localStorage.setItem('icon_proj', JSON.stringify(STATE.projects));
+          localStorage.setItem('icon_eval', JSON.stringify(STATE.evaluations));
+          localStorage.setItem('icon_notices', JSON.stringify(STATE.notices));
+          localStorage.setItem('icon_badges', JSON.stringify(STATE.badges));
+
+          applyBranding();
+          populateMonthDropdown();
+          renderDashboard();
+          document.getElementById('nb-sync-text').textContent = 'LIVE SYNCED';
+          document.getElementById('nb-last-sync').textContent = 'Last synced: ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+          if (notify) alert('Notice Board synced with Google Sheet!');
+        }
+      } catch (e) {
+        document.getElementById('nb-sync-text').textContent = 'OFFLINE CACHE';
+      }
+      fetchQuizToppers();
+    }
+
+    async function fetchQuizToppers() {
+      try {
+        const res = await fetch(`${QUIZ_SCRIPT_URL}?action=getState&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.history)) {
+          const now = new Date();
+          const day = now.getDay();
+          const diffToSat = day === 6 ? 0 : day + 1;
+          const sat = new Date(now);
+          sat.setDate(now.getDate() - diffToSat);
+          const weekStart = `${sat.getFullYear()}-${pad2(sat.getMonth() + 1)}-${pad2(sat.getDate())}`;
+
+          const winners = {};
+          ['Senior', 'Junior', 'Sub Junior'].forEach(cat => {
+            const totals = new Map();
+            data.history.forEach(h => {
+              if (h.category === cat && h.mode !== 'UNLOCKED' && h.mode !== 'IN_PROGRESS' && String(h.dateStr) >= weekStart) {
+                const sid = String(h.studentId).toUpperCase();
+                if (!totals.has(sid)) totals.set(sid, { studentId: sid, name: h.name, team: h.team, score: 0, time: 0 });
+                const rec = totals.get(sid);
+                rec.score += Number(h.score) || 0;
+                rec.time += Number(h.timeTakenSeconds) || 0;
+              }
+            });
+            winners[cat] = Array.from(totals.values()).sort((a, b) => (b.score - a.score) || (a.time - b.time))[0] || null;
+          });
+          STATE.quizWinners = winners;
+          localStorage.setItem('icon_quiz_winners', JSON.stringify(winners));
+          renderQuizToppers();
+        }
+      } catch (e) {}
+    }
+
+    function applyBranding() {
+      const inst = (STATE.config && STATE.config.institution) || {};
+      const portalName = inst.portalName || 'i-Con';
+      const fullName = inst.fullName || 'Isha-athussunna Dawa Dars';
+      const place = inst.place || 'Puthuppadam Ayikkarappadi';
+      const logo = inst.logoUrl || STATE.config.darsLogo;
+
+      document.getElementById('nb-portal-name').textContent = portalName;
+      document.getElementById('nb-inst-name').textContent = `${fullName} • ${place}`;
+      if (logo) {
+        document.getElementById('nb-logo-box').innerHTML = `<img src="${esc(logo)}" class="w-full h-full object-contain rounded-xl" />`;
+      }
+    }
+
+    // ================= SCORING & CALCULATIONS =================
+    function populateMonthDropdown() {
+      const sel = document.getElementById('nb-award-month');
+      const prev = sel.value;
+      const set = new Set([curMonthStr()]);
+      [STATE.dailyLogs, STATE.evaluations, STATE.competitions, STATE.clubPoints].forEach(arr => (arr || []).forEach(r => {
+        const m = formatCleanDate(r.Date).slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(m)) set.add(m);
+      }));
+      const months = Array.from(set).sort().reverse();
+      sel.innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+      sel.value = prev && set.has(prev) ? prev : curMonthStr();
+      document.getElementById('nb-month-label').textContent = monthLabel(sel.value);
+    }
+
+    function getStudentScores(studentId, ym) {
+      const daily = STATE.dailyLogs
+        .filter(l => l.StudentID === studentId && formatCleanDate(l.Date).startsWith(ym))
+        .reduce((s, r) => s + (Number(r.Points) || 0), 0);
+      const comp = STATE.competitions
+        .filter(c => c.StudentID === studentId)
+        .reduce((s, r) => s + (Number(r.Points) || 0), 0);
+      const club = STATE.clubPoints
+        .filter(c => c.StudentID === studentId)
+        .reduce((s, r) => s + (Number(r.Points) || 0), 0);
+      const evalPts = STATE.evaluations
+        .filter(e => e.StudentID === studentId)
+        .reduce((s, r) => s + (Number(r.Points) || 0), 0);
+      const projPts = STATE.projects.reduce((s, p) => {
+        let done = [];
+        try { done = JSON.parse(p.CompletedByJSON || '[]'); } catch (e) {}
+        return done.includes(studentId) ? s + (Number(p.Points) || 0) : s;
+      }, 0);
+      return { daily, comp, club, acad: evalPts + projPts };
+    }
+
+    function calculate6Champions(ym) {
+      const students = STATE.config.students || FALLBACK_STUDENTS;
+      const stats = students.map(st => {
+        const logs = STATE.dailyLogs.filter(l => l.StudentID === st.id && formatCleanDate(l.Date).startsWith(ym));
+        let spiritual = 0, scholar = 0, reader = 0, consistency = 0;
+        const habitKeys = ["tahajjud", "duha", "asmaulBadr", "asmaulHusna", "waqia", "newspaper", "witr", "haddad", "diary"];
+        logs.forEach(l => {
+          let d = {};
+          try { d = JSON.parse(l.DetailsJSON || '{}'); } catch (e) {}
+          spiritual += (Number(d.quran) || 0) + Math.floor((Number(d.swalath) || 0) / 15);
+          scholar += (Number(d.muthalaa) || 0) + (Number(d.wordStudy) || 0);
+          reader += (Number(d.reading) || 0);
+          habitKeys.forEach(k => { if (d[k]) consistency += 1; });
+        });
+        const inM = r => formatCleanDate(r.Date).startsWith(ym);
+        const sumM = arr => arr.filter(r => r.StudentID === st.id && inM(r)).reduce((s, r) => s + (Number(r.Points) || 0), 0);
+        const conduct = sumM(STATE.evaluations);
+        const projM = STATE.projects.reduce((s, p) => {
+          if (!formatCleanDate(p.DueDate).startsWith(ym)) return s;
+          let done = [];
+          try { done = JSON.parse(p.CompletedByJSON || '[]'); } catch (e) {}
+          return done.includes(st.id) ? s + (Number(p.Points) || 0) : s;
+        }, 0);
+        const grandTotal = sumM(STATE.dailyLogs) + sumM(STATE.competitions) + sumM(STATE.clubPoints) + conduct + projM;
+        return { student: st, spiritual, scholar, reader, consistency, conduct, grandTotal };
+      });
+
+      const topBy = key => [...stats].sort((a, b) => b[key] - a[key])[0];
+      return [
+        { icon: "🕌", title: "Spiritual Star", desc: "Quran + Swalath", winner: topBy('spiritual'), valKey: 'spiritual' },
+        { icon: "📖", title: "Scholar of the Month", desc: "Muthala'a + Word Study", winner: topBy('scholar'), valKey: 'scholar' },
+        { icon: "📚", title: "Star Reader", desc: "Extra Reading Pages", winner: topBy('reader'), valKey: 'reader' },
+        { icon: "⏰", title: "Consistency Champion", desc: "9 Daily Adhkar & Habits", winner: topBy('consistency'), valKey: 'consistency' },
+        { icon: "🌟", title: "Best Conduct", desc: "Behaviour & Ustad Eval", winner: topBy('conduct'), valKey: 'conduct' },
+        { icon: "👑", title: "Best Student of the Month", desc: "Overall Grand Total", winner: topBy('grandTotal'), valKey: 'grandTotal' }
+      ];
+    }
+
+    // ================= RENDER DASHBOARD =================
+    function renderDashboard() {
+      const ym = document.getElementById('nb-award-month').value || curMonthStr();
+      document.getElementById('nb-month-label').textContent = monthLabel(ym);
+      const students = STATE.config.students || FALLBACK_STUDENTS;
+      const teams = STATE.config.teams || ["Fatih's Force", "Cordoba Knights", "Samarqand Avengers", "Baghdad Gild"];
+      const clubs = STATE.config.clubs || FALLBACK_CLUBS;
+      const allRanked = students.map(s => ({ ...s, scores: getStudentScores(s.id, ym) }));
+
+      // 1. Team Standings & Animated Bar Graph
+      const teamColors = [
+        { bar: 'from-amber-400 to-yellow-500', badge: 'bg-amber-400 text-slate-950' },
+        { bar: 'from-emerald-400 to-teal-500', badge: 'bg-emerald-400 text-slate-950' },
+        { bar: 'from-cyan-400 to-sky-500', badge: 'bg-cyan-400 text-slate-950' },
+        { bar: 'from-indigo-400 to-purple-500', badge: 'bg-indigo-400 text-white' }
+      ];
+      const teamData = teams.map(t => {
+        const members = allRanked.filter(s => s.team === t);
+        const indComp = members.reduce((sum, s) => sum + s.scores.comp, 0);
+        const directTeamComp = STATE.competitions.filter(c => c.StudentID === `TEAM:${t}`).reduce((sum, r) => sum + (Number(r.Points) || 0), 0);
+        const compPts = indComp + directTeamComp;
+        const clubPts = members.reduce((sum, s) => sum + s.scores.club, 0);
+        const acadPts = members.reduce((sum, s) => sum + s.scores.acad, 0);
+        return { team: t, pts: compPts + clubPts + acadPts, compPts, clubPts, acadPts };
+      }).sort((a, b) => b.pts - a.pts);
+
+      const maxTeamPts = Math.max(...teamData.map(t => t.pts), 1);
+      document.getElementById('nb-team-bars').innerHTML = teamData.map((t, idx) => {
+        const pct = Math.max(6, Math.round((t.pts / maxTeamPts) * 100));
+        const col = teamColors[idx % teamColors.length];
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg ${col.badge} font-black flex items-center justify-center text-xs">#${idx + 1}</span>
+                <span class="font-extrabold text-white text-sm">${esc(t.team)}</span>
+              </div>
+              <div class="text-right">
+                <span class="font-black text-amber-300 text-base">${t.pts}</span> <span class="text-[10px] text-emerald-200/70">pts</span>
+              </div>
+            </div>
+            <div class="w-full h-3.5 bg-black/40 rounded-full overflow-hidden p-0.5 border border-white/10">
+              <div class="h-full rounded-full bg-gradient-to-r ${col.bar} bar-fill" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-emerald-200/70 px-1">
+              <span>Comp: <b class="text-white">${t.compPts}</b></span>
+              <span>Club: <b class="text-white">${t.clubPts}</b></span>
+              <span>Acad/Proj: <b class="text-white">${t.acadPts}</b></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. 6 Monthly Champions
+      const champions = calculate6Champions(ym);
+      document.getElementById('nb-6-awards').innerHTML = champions.map(c => {
+        const hasWinner = c.winner && c.winner[c.valKey] > 0;
+        return `
+          <div class="bg-black/25 border border-amber-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-amber-300">${c.icon} ${esc(c.title)}</div>
+              <div class="font-black text-white text-sm truncate mt-0.5">${hasWinner ? esc(c.winner.student.name) : 'In Progress...'}</div>
+              <div class="text-[10px] text-emerald-200/70">${hasWinner ? `${esc(c.winner.student.batch)} • ${esc(c.winner.student.team)}` : esc(c.desc)}</div>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 font-black text-xs shrink-0">
+              ${c.winner ? c.winner[c.valKey] : 0}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Top Performers Bar List
+      const pillar = STATE.rankPillar;
+      const topStudents = [...allRanked].sort((a, b) => b.scores[pillar] - a.scores[pillar]).slice(0, 8);
+      const maxStPts = Math.max(...topStudents.map(s => s.scores[pillar]), 1);
+      document.getElementById('nb-top-students').innerHTML = topStudents.map((s, idx) => {
+        const val = s.scores[pillar];
+        const pct = Math.max(4, Math.round((val / maxStPts) * 100));
+        return `
+          <div class="bg-black/20 border border-white/5 rounded-2xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-black ${idx < 3 ? 'text-amber-400' : 'text-emerald-300/70'} w-5">#${idx + 1}</span>
+                <span class="font-bold text-white truncate">${esc(s.name)}</span>
+                <span class="text-[10px] text-emerald-200/60 hidden sm:inline">(${esc(s.batch)})</span>
+              </div>
+              <span class="font-black text-emerald-300 shrink-0">${val} pts</span>
+            </div>
+            <div class="w-full h-2 bg-black/40 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 bar-fill" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4. 11 Clubs Tally
+      const clubTally = clubs.map(c => {
+        const pts = STATE.clubPoints.filter(p => p.ClubID === c.id).reduce((sum, r) => sum + (Number(r.Points) || 0), 0);
+        const eventsCount = new Set(STATE.clubPoints.filter(p => p.ClubID === c.id).map(p => p.EventName)).size;
+        return { ...c, pts, eventsCount };
+      }).sort((a, b) => b.pts - a.pts);
+
+      document.getElementById('nb-clubs-list').innerHTML = clubTally.map((c, i) => `
+        <div class="flex items-center justify-between p-2.5 rounded-2xl bg-black/25 border border-white/5">
+          <div class="min-w-0 pr-2">
+            <div class="font-bold text-white truncate">${i + 1}. ${esc(c.name)}</div>
+            <div class="text-[10px] text-emerald-200/60 truncate">Leader: ${esc(c.leaderName)} • ${c.eventsCount} activities</div>
+          </div>
+          <span class="font-black text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-xl shrink-0">${c.pts} pts</span>
+        </div>
+      `).join('');
+
+      // 5. Notices & Ticker
+      const noticesRev = STATE.notices.slice().reverse();
+      document.getElementById('nb-notice-count').textContent = noticesRev.length;
+      if (noticesRev.length > 0) {
+        document.getElementById('nb-ticker-text').textContent = noticesRev.map(n => `★ ${n.Title}: ${n.Message} (${formatCleanDate(n.Date)})`).join('   •   ');
+        const noticeHtml = noticesRev.map(n => `
+          <div class="p-3 rounded-2xl bg-amber-400/10 border border-amber-400/25 space-y-1 ml">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-amber-300">${esc(n.Title)}</span>
+              <span class="text-[10px] text-amber-200/70 shrink-0">${formatCleanDate(n.Date)}</span>
+            </div>
+            <p class="text-emerald-50/90 leading-relaxed">${esc(n.Message)}</p>
+            ${n.PostedBy ? `<div class="text-[10px] text-emerald-300/70 font-semibold">— ${esc(n.PostedBy)}</div>` : ''}
+          </div>
+        `).join('');
+        document.getElementById('nb-pinned-notices').innerHTML = noticeHtml;
+        document.getElementById('nb-all-notices').innerHTML = noticeHtml;
+      } else {
+        document.getElementById('nb-ticker-text').textContent = 'Welcome to i-Con Live Digital Notice Board — Isha-athussunna Dawa Dars';
+        document.getElementById('nb-pinned-notices').innerHTML = `<p class="text-emerald-200/50 py-3">No active notices posted yet.</p>`;
+        document.getElementById('nb-all-notices').innerHTML = `<p class="text-emerald-200/50 py-3">No active notices posted yet.</p>`;
+      }
+
+      // 6. Recent Merit Badges
+      const badgesRev = STATE.badges.slice().reverse().slice(0, 12);
+      document.getElementById('nb-recent-badges').innerHTML = badgesRev.length ? badgesRev.map(b => {
+        const st = students.find(s => s.id === b.StudentID);
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-2xl bg-black/25 border border-emerald-400/15">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl">${esc(b.Icon || '🏅')}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${esc(st ? st.name : b.StudentID)}</div>
+                <div class="text-[10px] text-amber-300 font-semibold">${esc(b.BadgeTitle)} — <span class="text-emerald-200/70 font-normal">${esc(b.Reason || '')}</span></div>
+              </div>
+            </div>
+            <span class="text-[10px] text-emerald-200/60 shrink-0">${formatCleanDate(b.Date)}</span>
+          </div>
+        `;
+      }).join('') : `<p class="text-emerald-200/50 py-3">No merit badges awarded yet.</p>`;
+
+      renderQuizToppers();
+    }
+
+    function renderQuizToppers() {
+      const w = STATE.quizWinners || {};
+      document.getElementById('nb-quiz-winners').innerHTML = ['Senior', 'Junior', 'Sub Junior'].map(cat => {
+        const top = w[cat];
+        return `
+          <div class="bg-black/25 border border-amber-400/20 rounded-2xl p-2.5">
+            <div class="text-[9px] font-extrabold uppercase text-amber-400">${cat}</div>
+            ${top
+              ? `<div class="font-bold text-white text-[11px] truncate mt-0.5">${esc(top.name)}</div>
+                 <div class="text-[10px] font-black text-emerald-300 mt-0.5">${top.score} Marks</div>`
+              : `<div class="text-[10px] text-emerald-200/50 mt-1">Pending</div>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ================= INTERACTIVE CONTROLS =================
+    function setRankPillar(pillar) {
+      STATE.rankPillar = pillar;
+      document.querySelectorAll('.pillar-btn').forEach(b => {
+        b.className = b.dataset.pillar === pillar
+          ? 'pillar-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950'
+          : 'pillar-btn px-2.5 py-1 rounded-lg text-emerald-100';
+      });
+      renderDashboard();
+    }
+
+    function setViewMode(mode) {
+      STATE.viewMode = mode;
+      document.querySelectorAll('.view-btn').forEach(b => {
+        b.className = b.dataset.view === mode
+          ? 'view-btn px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 shadow'
+          : 'view-btn px-3.5 py-1.5 rounded-xl text-emerald-100 hover:bg-white/5';
+      });
+      const sections = ['teams', 'champions', 'ranks', 'notices'];
+      sections.forEach(sec => {
+        const el = document.getElementById('sec-' + sec);
+        if (!el) return;
+        el.classList.toggle('hidden', mode !== 'all' && mode !== sec);
+      });
+    }
+
+    function toggleAutoRotate() {
+      STATE.autoRotate = !STATE.autoRotate;
+      const btn = document.getElementById('btn-auto-rotate');
+      if (STATE.autoRotate) {
+        btn.textContent = '⏸ Auto-Slide: ON';
+        btn.classList.add('bg-amber-400', 'text-slate-950');
+        const modes = ['teams', 'champions', 'ranks', 'notices'];
+        let i = 0;
+        setViewMode(modes[0]);
+        STATE.rotateTimer = setInterval(() => {
+          i = (i + 1) % modes.length;
+          setViewMode(modes[i]);
+        }, 12000);
+      } else {
+        btn.textContent = '▶ Auto-Slide: OFF';
+        btn.classList.remove('bg-amber-400', 'text-slate-950');
+        clearInterval(STATE.rotateTimer);
+        setViewMode('all');
+      }
+    }
+
+    // ================= BOOT =================
+    (function init() {
+      updateClock();
+      setInterval(updateClock, 1000);
+      applyBranding();
+      populateMonthDropdown();
+      renderDashboard();
+      fetchLiveData(false);
+      // Auto-sync from Google Sheet every 60 seconds
+      setInterval(() => fetchLiveData(false), 60000);
+    })();
+  </script>
+</body>
+</html>
